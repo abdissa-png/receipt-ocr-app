@@ -1,0 +1,93 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  // Authentication fields
+  passwordHash String?
+  // Relations
+  receipts     Receipt[]
+  // Timestamps
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  lastLoginAt  DateTime?
+}
+
+model Receipt {
+  id          String      @id @default(uuid())
+  // User ownership
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Job tracking
+  jobId       String      @unique
+  status      ReceiptStatus @default(PROCESSING)
+  // Receipt data
+  storeName   String?
+  storeAddress String?
+  date        DateTime?
+  total       Float?
+  subtotal    Float?
+  tax         Float?
+  currency    String      @default("USD")
+  // Processing data
+  rawText     String?
+  confidence  Float?      // OCR confidence score
+  // File storage
+  imageUrl    String?
+  imagePath   String?     // Local file path if needed
+  imageSize   Int?        // File size in bytes
+  mimeType    String?
+  // Relations
+  items       LineItem[]
+  // Metadata
+  processingStartedAt DateTime?
+  processingCompletedAt DateTime?
+  errorMessage String?
+  retryCount  Int         @default(0)
+  // Timestamps
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@index([date])
+}
+
+model LineItem {
+  id          String  @id @default(uuid())
+  name String
+  quantity    Float
+  unitPrice   Float
+  category    String? // e.g., "Food", "Electronics", "Clothing"
+  // Relations
+  receipt     Receipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  receiptId   String
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Enums
+enum ReceiptStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum LogLevel {
+  DEBUG
+  INFO
+  WARN
+  ERROR
+}
+

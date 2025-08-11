@@ -1,0 +1,147 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthResponse {
+  tokens: AuthTokens!
+  user: UserType!
+}
+
+type AuthTokens {
+  accessToken: String!
+  refreshToken: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type LineItemType {
+  category: String
+  createdAt: DateTime!
+  id: String!
+  name: String!
+  quantity: Float!
+  unitPrice: Float!
+  updatedAt: DateTime!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Mutation {
+  deleteReceipt(id: String!): Boolean!
+  login(input: LoginInput!): AuthResponse!
+  register(input: RegisterInput!): AuthResponse!
+  uploadReceipt(file: Upload!): ReceiptUploadResponse!
+}
+
+type Query {
+  me: UserType!
+  myStats: UserStatsType!
+  receipt(id: String!): ReceiptType!
+  receipts(filter: ReceiptFilterInput, limit: Int! = 20, page: Int! = 1, sort: ReceiptSortInput): ReceiptConnection!
+}
+
+type ReceiptConnection {
+  currentPage: Int!
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  pageSize: Int!
+  receipts: [ReceiptType!]!
+  totalCount: Int!
+  totalPages: Int!
+}
+
+input ReceiptFilterInput {
+  dateFrom: DateTime
+  dateTo: DateTime
+  maxTotal: Float
+  minTotal: Float
+  status: ReceiptStatus
+  storeName: String
+}
+
+input ReceiptSortInput {
+  direction: String
+  field: String
+}
+
+enum ReceiptStatus {
+  CANCELLED
+  COMPLETED
+  FAILED
+  PROCESSING
+  QUEUED
+}
+
+type ReceiptStatusUpdate {
+  message: String
+  receiptId: String!
+  status: ReceiptStatus!
+  timestamp: DateTime!
+}
+
+type ReceiptType {
+  confidence: Float
+  createdAt: DateTime!
+  currency: String!
+  date: DateTime
+  errorMessage: String
+  id: String!
+  imagePath: String
+  imageSize: Int
+  imageUrl: String
+  items: [LineItemType!]!
+  jobId: String!
+  mimeType: String
+  processingCompletedAt: DateTime
+  processingStartedAt: DateTime
+  rawText: String
+  retryCount: Int!
+  status: ReceiptStatus!
+  storeAddress: String
+  storeName: String
+  subtotal: Float
+  tax: Float
+  total: Float
+  updatedAt: DateTime!
+  userId: String!
+}
+
+type ReceiptUploadResponse {
+  jobId: String!
+  message: String!
+  status: ReceiptStatus!
+}
+
+input RegisterInput {
+  email: String!
+  password: String!
+}
+
+type Subscription {
+  receiptCompleted: ReceiptType!
+  receiptStatusUpdates(receiptId: String): ReceiptStatusUpdate!
+}
+
+"""The `Upload` scalar type represents a file upload."""
+scalar Upload
+
+type UserStatsType {
+  completedReceipts: Int!
+  failedReceipts: Int!
+  totalReceipts: Int!
+  totalSpent: Float!
+}
+
+type UserType {
+  createdAt: DateTime!
+  email: String!
+  id: String!
+  lastLoginAt: DateTime
+  updatedAt: DateTime!
+}
